@@ -12,30 +12,39 @@
 defined( 'ABSPATH' ) || exit;
 
 /*
- * Repopulate the form from $_POST after verifying the nonce. Fields are
- * individually escaped on output below (esc_attr, esc_html, selected).
+ * The entire view body is wrapped in an anonymous function so that every
+ * local variable (template helpers, foreach iterators, option lists) is
+ * function-scoped rather than leaking into the including file's scope.
+ * This keeps Plugin Check's PrefixAllGlobals rule satisfied while keeping
+ * the template readable as plain PHP-in-HTML.
  */
-$post_data = array();
-if ( isset( $_POST['mtass_nonce'] ) ) {
-	$nonce = sanitize_key( wp_unslash( $_POST['mtass_nonce'] ) );
-	if ( wp_verify_nonce( $nonce, 'mtass_search' ) ) {
-		$post_data = wp_unslash( $_POST ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each field is escaped on output.
+( static function ( $results, MTASS_Query $query_handler, MTASS_Table $table_handler ) {
+
+	/*
+	 * Repopulate the form from $_POST after verifying the nonce. Fields are
+	 * individually escaped on output below (esc_attr, esc_html, selected).
+	 */
+	$post_data = array();
+	if ( isset( $_POST['mtass_nonce'] ) ) {
+		$nonce = sanitize_key( wp_unslash( $_POST['mtass_nonce'] ) );
+		if ( wp_verify_nonce( $nonce, 'mtass_search' ) ) {
+			$post_data = wp_unslash( $_POST ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each field is escaped on output.
+		}
 	}
-}
 
-$statuses = wc_get_order_statuses();
-$gateways = WC()->payment_gateways()->get_available_payment_gateways();
+	$statuses = wc_get_order_statuses();
+	$gateways = WC()->payment_gateways()->get_available_payment_gateways();
 
-$days_of_week = array(
-	'1' => __( 'Monday', 'mentotex-advanced-shop-search' ),
-	'2' => __( 'Tuesday', 'mentotex-advanced-shop-search' ),
-	'3' => __( 'Wednesday', 'mentotex-advanced-shop-search' ),
-	'4' => __( 'Thursday', 'mentotex-advanced-shop-search' ),
-	'5' => __( 'Friday', 'mentotex-advanced-shop-search' ),
-	'6' => __( 'Saturday', 'mentotex-advanced-shop-search' ),
-	'7' => __( 'Sunday', 'mentotex-advanced-shop-search' ),
-);
-?>
+	$days_of_week = array(
+		'1' => __( 'Monday', 'mentotex-advanced-shop-search' ),
+		'2' => __( 'Tuesday', 'mentotex-advanced-shop-search' ),
+		'3' => __( 'Wednesday', 'mentotex-advanced-shop-search' ),
+		'4' => __( 'Thursday', 'mentotex-advanced-shop-search' ),
+		'5' => __( 'Friday', 'mentotex-advanced-shop-search' ),
+		'6' => __( 'Saturday', 'mentotex-advanced-shop-search' ),
+		'7' => __( 'Sunday', 'mentotex-advanced-shop-search' ),
+	);
+	?>
 <div class="wrap mtass-wrap">
 
 	<h1 class="wp-heading-inline">
@@ -463,3 +472,5 @@ $days_of_week = array(
 	</form>
 
 </div>
+<?php
+} )( $results, $query_handler, $table_handler );

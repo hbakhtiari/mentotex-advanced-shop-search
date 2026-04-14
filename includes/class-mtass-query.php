@@ -494,13 +494,15 @@ class MTASS_Query {
 			$sql .= ' HAVING ' . implode( ' AND ', $having );
 		}
 
-		$sql .= ' ORDER BY total_spent DESC LIMIT 500';
+		$sql .= ' ORDER BY total_spent DESC LIMIT %d';
+		$params[] = 500;
 
-		if ( ! empty( $params ) ) {
-			$sql = $wpdb->prepare( $sql, $params ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		}
+		// $sql is always prepared: every dynamic value lives in $params as a
+		// %s/%d/%f placeholder, including the LIMIT. The base WHERE clause
+		// contains only hard-coded constants.
+		$prepared = $wpdb->prepare( $sql, $params ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 
-		return $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+		return $wpdb->get_results( $prepared ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter
 	}
 
 	/**

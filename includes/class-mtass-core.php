@@ -43,14 +43,12 @@ class MTASS_Core {
 
 	/**
 	 * Initialize hooks after all plugins are loaded.
+	 *
+	 * Note: translations are loaded automatically by WordPress.org for plugins
+	 * hosted in the directory (since WP 4.6). No load_plugin_textdomain() call
+	 * is needed and would be flagged as discouraged by Plugin Check.
 	 */
 	public function init() {
-		load_plugin_textdomain(
-			'mentotex-advanced-shop-search',
-			false,
-			dirname( plugin_basename( MTASS_FILE ) ) . '/languages'
-		);
-
 		if ( ! $this->is_woocommerce_active() ) {
 			add_action( 'admin_notices', array( $this, 'notice_woocommerce_required' ) );
 			return;

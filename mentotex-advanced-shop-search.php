@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       MentoTex Advanced Shop Search for WooCommerce
- * Plugin URI:        https://github.com/hbakhtiari/mentotex-advanced-shop-search
+ * Plugin URI:        https://mentotex.com/plugins/advanced-shop-search
  * Description:       Advanced search and filtering for WooCommerce orders and customers. Build powerful combined queries across products, customers, financial data, and time — right inside wp-admin, no code required.
  * Version:           1.0.0
  * Author:            MentoTex
