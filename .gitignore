@@ -1,0 +1,29 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors / IDEs
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+
+# PHP / Composer (not used now, but future-proofing)
+vendor/
+composer.lock
+
+# Node (if you ever add build tools)
+node_modules/
+npm-debug.log*
+
+# Build / distribution archives
+*.zip
+*.tar.gz
+
+# WordPress test env
+wp-content/
+wp-tests-config.php

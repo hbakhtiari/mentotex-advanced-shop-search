@@ -1,0 +1,414 @@
+# Copyright (C) 2026 MentoTex
+# This file is distributed under the GPL-2.0-or-later license.
+msgid ""
+msgstr ""
+"Project-Id-Version: MentoTex Advanced Shop Search for WooCommerce 1.0.0\n"
+"Report-Msgid-Bugs-To: develop@mentotex.com\n"
+"Last-Translator: MentoTex <develop@mentotex.com>\n"
+"Language-Team: MentoTex <develop@mentotex.com>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-04-14T00:00:00+00:00\n"
+"X-Domain: mentotex-advanced-shop-search\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: includes/class-mtass-core.php:70
+msgid "Advanced Search"
+msgstr ""
+
+#: includes/class-mtass-core.php:69
+#: views/page-main.php:42
+msgid "Advanced Shop Search"
+msgstr ""
+
+#: includes/class-mtass-export.php:78
+#: views/page-main.php:207
+msgid "City"
+msgstr ""
+
+#: includes/class-mtass-table.php:105
+msgid "Click to view all orders"
+msgstr ""
+
+#: includes/class-mtass-table.php:146
+msgid "Close"
+msgstr ""
+
+#: includes/class-mtass-export.php:79
+#: views/page-main.php:57
+#: views/page-main.php:191
+msgid "Country"
+msgstr ""
+
+#: views/page-main.php:337
+msgid "Coupon Used"
+msgstr ""
+
+#: includes/class-mtass-table.php:69
+#: views/page-main.php:73
+msgid "Customer"
+msgstr ""
+
+#: views/page-main.php:221
+msgid "Customer Type"
+msgstr ""
+
+#: views/page-main.php:249
+msgid "Customers who have not ordered in this many days"
+msgstr ""
+
+#: views/page-main.php:430
+msgid "Customers who ordered within this many days"
+msgstr ""
+
+#: views/page-main.php:58
+msgid "Date Range"
+msgstr ""
+
+#: views/page-main.php:434
+msgid "Day of Week Ordered"
+msgstr ""
+
+#: views/page-main.php:362
+msgid "Discount Amount"
+msgstr ""
+
+#: includes/class-mtass-table.php:70
+#: includes/class-mtass-export.php:77
+msgid "Email"
+msgstr ""
+
+#: views/page-main.php:317
+msgid "Enter SKU"
+msgstr ""
+
+#: views/page-main.php:339
+msgid "Enter coupon code"
+msgstr ""
+
+#: includes/class-mtass-table.php:62
+msgid "Export CSV"
+msgstr ""
+
+#: views/page-main.php:81
+msgid "Financial"
+msgstr ""
+
+#: includes/class-mtass-table.php:73
+#: includes/class-mtass-export.php:82
+msgid "First Order"
+msgstr ""
+
+#: views/page-main.php:384
+msgid "Free Shipping"
+msgstr ""
+
+#: views/page-main.php:388
+msgid "Free Shipping Only"
+msgstr ""
+
+#: views/page-main.php:34
+msgid "Friday"
+msgstr ""
+
+#: includes/class-mtass-export.php:76
+msgid "Full Name"
+msgstr ""
+
+#: includes/class-mtass-table.php:88
+#: views/page-main.php:228
+msgid "Guest"
+msgstr ""
+
+#: views/page-main.php:164
+msgid "Has Refund"
+msgstr ""
+
+#: views/page-main.php:105
+msgid "Hold Ctrl / Cmd to select multiple"
+msgstr ""
+
+#: views/page-main.php:142
+msgid "Items Per Order"
+msgstr ""
+
+#: views/page-main.php:155
+msgid "Keyword in order note"
+msgstr ""
+
+#: includes/class-mtass-table.php:74
+#: includes/class-mtass-export.php:83
+msgid "Last Order"
+msgstr ""
+
+#: views/page-main.php:415
+msgid "Last Order Date Range"
+msgstr ""
+
+#: views/page-main.php:263
+msgid "Lifetime Value (Total Spent)"
+msgstr ""
+
+#: views/page-main.php:147
+#: views/page-main.php:178
+#: views/page-main.php:268
+#: views/page-main.php:356
+#: views/page-main.php:367
+#: views/page-main.php:378
+#: views/page-main.php:402
+msgid "Max"
+msgstr ""
+
+#: includes/class-mtass-core.php:158
+msgid "MentoTex Advanced Shop Search requires WooCommerce to be installed and active."
+msgstr ""
+
+#: views/page-main.php:144
+#: views/page-main.php:175
+#: views/page-main.php:265
+#: views/page-main.php:353
+#: views/page-main.php:364
+#: views/page-main.php:375
+#: views/page-main.php:399
+msgid "Min"
+msgstr ""
+
+#: views/page-main.php:30
+msgid "Monday"
+msgstr ""
+
+#: views/page-main.php:245
+msgid "No Order In Last X Days"
+msgstr ""
+
+#: views/page-main.php:167
+msgid "No Refund"
+msgstr ""
+
+#: includes/class-mtass-table.php:164
+msgid "No customers found matching your filters."
+msgstr ""
+
+#: views/page-main.php:173
+msgid "Number of Orders (Lifetime)"
+msgstr ""
+
+#: views/page-main.php:253
+msgid "One-Time Buyers Only"
+msgstr ""
+
+#: includes/class-mtass-export.php:80
+msgid "Order Count"
+msgstr ""
+
+#: views/page-main.php:109
+msgid "Order Date Range"
+msgstr ""
+
+#: includes/class-mtass-export.php:84
+msgid "Order IDs"
+msgstr ""
+
+#: views/page-main.php:153
+msgid "Order Note Contains"
+msgstr ""
+
+#: views/page-main.php:94
+msgid "Order Status"
+msgstr ""
+
+#: views/page-main.php:351
+msgid "Order Total"
+msgstr ""
+
+#: views/page-main.php:426
+msgid "Ordered In Last X Days"
+msgstr ""
+
+#: includes/class-mtass-table.php:71
+#: views/page-main.php:69
+msgid "Orders"
+msgstr ""
+
+#: views/page-main.php:391
+msgid "Paid Shipping Only"
+msgstr ""
+
+#: views/page-main.php:120
+msgid "Payment Method"
+msgstr ""
+
+#: views/page-main.php:56
+msgid "Product"
+msgstr ""
+
+#: views/page-main.php:300
+msgid "Product Category"
+msgstr ""
+
+#: views/page-main.php:281
+msgid "Product Purchased"
+msgstr ""
+
+#: views/page-main.php:322
+msgid "Product Tag"
+msgstr ""
+
+#: views/page-main.php:77
+msgid "Products"
+msgstr ""
+
+#: includes/class-mtass-export.php:85
+msgid "Profile URL"
+msgstr ""
+
+#: views/page-main.php:160
+msgid "Refund Status"
+msgstr ""
+
+#: views/page-main.php:225
+msgid "Registered"
+msgstr ""
+
+#: views/page-main.php:234
+msgid "Registration Date"
+msgstr ""
+
+#: views/page-main.php:454
+msgid "Reset"
+msgstr ""
+
+#: views/page-main.php:315
+msgid "SKU"
+msgstr ""
+
+#: views/page-main.php:35
+msgid "Saturday"
+msgstr ""
+
+#: views/page-main.php:451
+msgid "Search"
+msgstr ""
+
+#: views/page-main.php:373
+msgid "Shipping Cost"
+msgstr ""
+
+#: views/page-main.php:135
+msgid "Shipping Method"
+msgstr ""
+
+#: views/page-main.php:214
+msgid "State / Province"
+msgstr ""
+
+#: views/page-main.php:36
+msgid "Sunday"
+msgstr ""
+
+#: views/page-main.php:397
+msgid "Tax Amount"
+msgstr ""
+
+#: views/page-main.php:33
+msgid "Thursday"
+msgstr ""
+
+#: views/page-main.php:85
+msgid "Time"
+msgstr ""
+
+#: includes/class-mtass-table.php:72
+#: includes/class-mtass-export.php:81
+msgid "Total Spent"
+msgstr ""
+
+#: views/page-main.php:31
+msgid "Tuesday"
+msgstr ""
+
+#: views/page-main.php:55
+msgid "Use filters across multiple tabs to build powerful combined searches. For example: filter by"
+msgstr ""
+
+#: views/page-main.php:32
+msgid "Wednesday"
+msgstr ""
+
+#: views/page-main.php:257
+msgid "Yes — ordered exactly once"
+msgstr ""
+
+#: includes/class-mtass-core.php:148
+msgid "You are about to export %d records. Continue?"
+msgstr ""
+
+#: includes/class-mtass-core.php:85
+msgid "You do not have permission to access this page."
+msgstr ""
+
+#: views/page-main.php:59
+msgid "all at once. Active filters are highlighted with a"
+msgstr ""
+
+#: views/page-main.php:428
+msgid "e.g. 30"
+msgstr ""
+
+#: views/page-main.php:247
+msgid "e.g. 90"
+msgstr ""
+
+#: views/page-main.php:216
+msgid "e.g. Bavaria"
+msgstr ""
+
+#: views/page-main.php:209
+msgid "e.g. Berlin"
+msgstr ""
+
+#: views/page-main.php:137
+msgid "e.g. flat_rate, free_shipping"
+msgstr ""
+
+#: views/page-main.php:61
+msgid "on each tab."
+msgstr ""
+
+#: views/page-main.php:302
+msgid "— Any Category —"
+msgstr ""
+
+#: views/page-main.php:193
+msgid "— Any Country —"
+msgstr ""
+
+#: views/page-main.php:436
+msgid "— Any Day —"
+msgstr ""
+
+#: views/page-main.php:122
+msgid "— Any Method —"
+msgstr ""
+
+#: views/page-main.php:283
+msgid "— Any Product —"
+msgstr ""
+
+#: views/page-main.php:324
+msgid "— Any Tag —"
+msgstr ""
+
+#: views/page-main.php:162
+#: views/page-main.php:223
+#: views/page-main.php:255
+#: views/page-main.php:386
+msgid "— Any —"
+msgstr ""
+
+#: includes/class-mtass-table.php:53
+msgid "%s customer found"
+msgid_plural "%s customers found"
+msgstr[0] ""
+msgstr[1] ""
