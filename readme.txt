@@ -1,5 +1,5 @@
 === MentoTex Advanced Shop Search for WooCommerce ===
-Contributors: mentotex
+Contributors: hbakhtiari, mentotex
 Tags: orders, customers, search, filter, export
 Requires at least: 6.0
 Tested up to: 6.9

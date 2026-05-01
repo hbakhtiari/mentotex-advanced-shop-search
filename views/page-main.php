@@ -21,16 +21,13 @@ defined( 'ABSPATH' ) || exit;
 ( static function ( $results, MTASS_Query $query_handler, MTASS_Table $table_handler ) {
 
 	/*
-	 * Repopulate the form from $_POST after verifying the nonce. Fields are
-	 * individually escaped on output below (esc_attr, esc_html, selected).
+	 * Establish a single nonce-verified flag. Every individual $_POST read
+	 * below is guarded by this flag AND wrapped inline in the WordPress
+	 * sanitization function that fits the field's data type. No bulk capture
+	 * of $_POST is performed.
 	 */
-	$post_data = array();
-	if ( isset( $_POST['mtass_nonce'] ) ) {
-		$nonce = sanitize_key( wp_unslash( $_POST['mtass_nonce'] ) );
-		if ( wp_verify_nonce( $nonce, 'mtass_search' ) ) {
-			$post_data = wp_unslash( $_POST ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each field is escaped on output.
-		}
-	}
+	$is_verified = isset( $_POST['mtass_nonce'] )
+		&& wp_verify_nonce( sanitize_key( wp_unslash( $_POST['mtass_nonce'] ) ), 'mtass_search' );
 
 	$statuses = wc_get_order_statuses();
 	$gateways = WC()->payment_gateways()->get_available_payment_gateways();
@@ -103,7 +100,7 @@ defined( 'ABSPATH' ) || exit;
 					<label><?php esc_html_e( 'Order Status', 'mentotex-advanced-shop-search' ); ?></label>
 					<select name="order_status[]" class="mtass-select" multiple>
 						<?php
-						$selected_statuses = isset( $post_data['order_status'] ) ? (array) $post_data['order_status'] : array();
+						$selected_statuses = $is_verified && isset( $_POST['order_status'] ) ? array_map( 'sanitize_text_field', wp_unslash( (array) $_POST['order_status'] ) ) : array();
 						foreach ( $statuses as $value => $label ) :
 							?>
 							<option value="<?php echo esc_attr( $value ); ?>" <?php echo in_array( $value, $selected_statuses, true ) ? 'selected' : ''; ?>>
@@ -118,10 +115,10 @@ defined( 'ABSPATH' ) || exit;
 					<label><?php esc_html_e( 'Order Date Range', 'mentotex-advanced-shop-search' ); ?></label>
 					<div class="mtass-input-row">
 						<input type="date" name="date_from" class="mtass-input"
-							value="<?php echo esc_attr( $post_data['date_from'] ?? '' ); ?>">
+							value="<?php echo esc_attr( ( $is_verified && isset( $_POST['date_from'] ) ? sanitize_text_field( wp_unslash( $_POST['date_from'] ) ) : '' ) ); ?>">
 						<span class="mtass-separator">→</span>
 						<input type="date" name="date_to" class="mtass-input"
-							value="<?php echo esc_attr( $post_data['date_to'] ?? '' ); ?>">
+							value="<?php echo esc_attr( ( $is_verified && isset( $_POST['date_to'] ) ? sanitize_text_field( wp_unslash( $_POST['date_to'] ) ) : '' ) ); ?>">
 					</div>
 				</div>
 
@@ -131,7 +128,7 @@ defined( 'ABSPATH' ) || exit;
 						<option value=""><?php esc_html_e( '— Any Method —', 'mentotex-advanced-shop-search' ); ?></option>
 						<?php
 						foreach ( $gateways as $gateway ) :
-							$is_selected = isset( $post_data['payment_method'] ) && $post_data['payment_method'] === $gateway->id;
+							$is_selected = $is_verified && isset( $_POST['payment_method'] ) && sanitize_text_field( wp_unslash( $_POST['payment_method'] ) ) === $gateway->id;
 							?>
 							<option value="<?php echo esc_attr( $gateway->id ); ?>" <?php selected( $is_selected ); ?>>
 								<?php echo esc_html( $gateway->get_title() ); ?>
@@ -144,17 +141,17 @@ defined( 'ABSPATH' ) || exit;
 					<label><?php esc_html_e( 'Shipping Method', 'mentotex-advanced-shop-search' ); ?></label>
 					<input type="text" name="shipping_method" class="mtass-input"
 						placeholder="<?php esc_attr_e( 'e.g. flat_rate, free_shipping', 'mentotex-advanced-shop-search' ); ?>"
-						value="<?php echo esc_attr( $post_data['shipping_method'] ?? '' ); ?>">
+						value="<?php echo esc_attr( ( $is_verified && isset( $_POST['shipping_method'] ) ? sanitize_text_field( wp_unslash( $_POST['shipping_method'] ) ) : '' ) ); ?>">
 				</div>
 
 				<div class="mtass-filter-group">
 					<label><?php esc_html_e( 'Items Per Order', 'mentotex-advanced-shop-search' ); ?></label>
 					<div class="mtass-input-row">
 						<input type="number" name="items_min" class="mtass-input" placeholder="<?php esc_attr_e( 'Min', 'mentotex-advanced-shop-search' ); ?>" min="1"
-							value="<?php echo esc_attr( $post_data['items_min'] ?? '' ); ?>">
+							value="<?php echo esc_attr( ( $is_verified && ! empty( $_POST['items_min'] ) ? absint( wp_unslash( $_POST['items_min'] ) ) : '' ) ); ?>">
 						<span class="mtass-separator">→</span>
 						<input type="number" name="items_max" class="mtass-input" placeholder="<?php esc_attr_e( 'Max', 'mentotex-advanced-shop-search' ); ?>" min="1"
-							value="<?php echo esc_attr( $post_data['items_max'] ?? '' ); ?>">
+							value="<?php echo esc_attr( ( $is_verified && ! empty( $_POST['items_max'] ) ? absint( wp_unslash( $_POST['items_max'] ) ) : '' ) ); ?>">
 					</div>
 				</div>
 
@@ -162,17 +159,17 @@ defined( 'ABSPATH' ) || exit;
 					<label><?php esc_html_e( 'Order Note Contains', 'mentotex-advanced-shop-search' ); ?></label>
 					<input type="text" name="order_note" class="mtass-input"
 						placeholder="<?php esc_attr_e( 'Keyword in order note', 'mentotex-advanced-shop-search' ); ?>"
-						value="<?php echo esc_attr( $post_data['order_note'] ?? '' ); ?>">
+						value="<?php echo esc_attr( ( $is_verified && isset( $_POST['order_note'] ) ? sanitize_text_field( wp_unslash( $_POST['order_note'] ) ) : '' ) ); ?>">
 				</div>
 
 				<div class="mtass-filter-group">
 					<label><?php esc_html_e( 'Refund Status', 'mentotex-advanced-shop-search' ); ?></label>
 					<select name="has_refund" class="mtass-select">
 						<option value=""><?php esc_html_e( '— Any —', 'mentotex-advanced-shop-search' ); ?></option>
-						<option value="yes" <?php selected( $post_data['has_refund'] ?? '', 'yes' ); ?>>
+						<option value="yes" <?php selected( ( $is_verified && isset( $_POST['has_refund'] ) ? sanitize_text_field( wp_unslash( $_POST['has_refund'] ) ) : '' ), 'yes' ); ?>>
 							<?php esc_html_e( 'Has Refund', 'mentotex-advanced-shop-search' ); ?>
 						</option>
-						<option value="no" <?php selected( $post_data['has_refund'] ?? '', 'no' ); ?>>
+						<option value="no" <?php selected( ( $is_verified && isset( $_POST['has_refund'] ) ? sanitize_text_field( wp_unslash( $_POST['has_refund'] ) ) : '' ), 'no' ); ?>>
 							<?php esc_html_e( 'No Refund', 'mentotex-advanced-shop-search' ); ?>
 						</option>
 					</select>
@@ -182,10 +179,10 @@ defined( 'ABSPATH' ) || exit;
 					<label><?php esc_html_e( 'Number of Orders (Lifetime)', 'mentotex-advanced-shop-search' ); ?></label>
 					<div class="mtass-input-row">
 						<input type="number" name="order_count_min" class="mtass-input" placeholder="<?php esc_attr_e( 'Min', 'mentotex-advanced-shop-search' ); ?>" min="1"
-							value="<?php echo esc_attr( $post_data['order_count_min'] ?? '' ); ?>">
+							value="<?php echo esc_attr( ( $is_verified && ! empty( $_POST['order_count_min'] ) ? absint( wp_unslash( $_POST['order_count_min'] ) ) : '' ) ); ?>">
 						<span class="mtass-separator">→</span>
 						<input type="number" name="order_count_max" class="mtass-input" placeholder="<?php esc_attr_e( 'Max', 'mentotex-advanced-shop-search' ); ?>" min="1"
-							value="<?php echo esc_attr( $post_data['order_count_max'] ?? '' ); ?>">
+							value="<?php echo esc_attr( ( $is_verified && ! empty( $_POST['order_count_max'] ) ? absint( wp_unslash( $_POST['order_count_max'] ) ) : '' ) ); ?>">
 					</div>
 				</div>
 
@@ -202,7 +199,7 @@ defined( 'ABSPATH' ) || exit;
 						<option value=""><?php esc_html_e( '— Any Country —', 'mentotex-advanced-shop-search' ); ?></option>
 						<?php
 						$countries        = WC()->countries->get_countries();
-						$selected_country = $post_data['country'] ?? '';
+						$selected_country = ( $is_verified && isset( $_POST['country'] ) ? sanitize_text_field( wp_unslash( $_POST['country'] ) ) : '' );
 						foreach ( $countries as $code => $name ) :
 							?>
 							<option value="<?php echo esc_attr( $code ); ?>" <?php selected( $selected_country, $code ); ?>>
@@ -216,24 +213,24 @@ defined( 'ABSPATH' ) || exit;
 					<label><?php esc_html_e( 'City', 'mentotex-advanced-shop-search' ); ?></label>
 					<input type="text" name="city" class="mtass-input"
 						placeholder="<?php esc_attr_e( 'e.g. Berlin', 'mentotex-advanced-shop-search' ); ?>"
-						value="<?php echo esc_attr( $post_data['city'] ?? '' ); ?>">
+						value="<?php echo esc_attr( ( $is_verified && isset( $_POST['city'] ) ? sanitize_text_field( wp_unslash( $_POST['city'] ) ) : '' ) ); ?>">
 				</div>
 
 				<div class="mtass-filter-group">
 					<label><?php esc_html_e( 'State / Province', 'mentotex-advanced-shop-search' ); ?></label>
 					<input type="text" name="state" class="mtass-input"
 						placeholder="<?php esc_attr_e( 'e.g. Bavaria', 'mentotex-advanced-shop-search' ); ?>"
-						value="<?php echo esc_attr( $post_data['state'] ?? '' ); ?>">
+						value="<?php echo esc_attr( ( $is_verified && isset( $_POST['state'] ) ? sanitize_text_field( wp_unslash( $_POST['state'] ) ) : '' ) ); ?>">
 				</div>
 
 				<div class="mtass-filter-group">
 					<label><?php esc_html_e( 'Customer Type', 'mentotex-advanced-shop-search' ); ?></label>
 					<select name="customer_type" class="mtass-select">
 						<option value=""><?php esc_html_e( '— Any —', 'mentotex-advanced-shop-search' ); ?></option>
-						<option value="registered" <?php selected( $post_data['customer_type'] ?? '', 'registered' ); ?>>
+						<option value="registered" <?php selected( ( $is_verified && isset( $_POST['customer_type'] ) ? sanitize_text_field( wp_unslash( $_POST['customer_type'] ) ) : '' ), 'registered' ); ?>>
 							<?php esc_html_e( 'Registered', 'mentotex-advanced-shop-search' ); ?>
 						</option>
-						<option value="guest" <?php selected( $post_data['customer_type'] ?? '', 'guest' ); ?>>
+						<option value="guest" <?php selected( ( $is_verified && isset( $_POST['customer_type'] ) ? sanitize_text_field( wp_unslash( $_POST['customer_type'] ) ) : '' ), 'guest' ); ?>>
 							<?php esc_html_e( 'Guest', 'mentotex-advanced-shop-search' ); ?>
 						</option>
 					</select>
@@ -243,10 +240,10 @@ defined( 'ABSPATH' ) || exit;
 					<label><?php esc_html_e( 'Registration Date', 'mentotex-advanced-shop-search' ); ?></label>
 					<div class="mtass-input-row">
 						<input type="date" name="registered_from" class="mtass-input"
-							value="<?php echo esc_attr( $post_data['registered_from'] ?? '' ); ?>">
+							value="<?php echo esc_attr( ( $is_verified && isset( $_POST['registered_from'] ) ? sanitize_text_field( wp_unslash( $_POST['registered_from'] ) ) : '' ) ); ?>">
 						<span class="mtass-separator">→</span>
 						<input type="date" name="registered_to" class="mtass-input"
-							value="<?php echo esc_attr( $post_data['registered_to'] ?? '' ); ?>">
+							value="<?php echo esc_attr( ( $is_verified && isset( $_POST['registered_to'] ) ? sanitize_text_field( wp_unslash( $_POST['registered_to'] ) ) : '' ) ); ?>">
 					</div>
 				</div>
 
@@ -254,7 +251,7 @@ defined( 'ABSPATH' ) || exit;
 					<label><?php esc_html_e( 'No Order In Last X Days', 'mentotex-advanced-shop-search' ); ?></label>
 					<input type="number" name="churn_days" class="mtass-input"
 						placeholder="<?php esc_attr_e( 'e.g. 90', 'mentotex-advanced-shop-search' ); ?>" min="1"
-						value="<?php echo esc_attr( $post_data['churn_days'] ?? '' ); ?>">
+						value="<?php echo esc_attr( ( $is_verified && ! empty( $_POST['churn_days'] ) ? absint( wp_unslash( $_POST['churn_days'] ) ) : '' ) ); ?>">
 					<span class="mtass-hint"><?php esc_html_e( 'Customers who have not ordered in this many days', 'mentotex-advanced-shop-search' ); ?></span>
 				</div>
 
@@ -262,7 +259,7 @@ defined( 'ABSPATH' ) || exit;
 					<label><?php esc_html_e( 'One-Time Buyers Only', 'mentotex-advanced-shop-search' ); ?></label>
 					<select name="one_time_buyer" class="mtass-select">
 						<option value=""><?php esc_html_e( '— Any —', 'mentotex-advanced-shop-search' ); ?></option>
-						<option value="yes" <?php selected( $post_data['one_time_buyer'] ?? '', 'yes' ); ?>>
+						<option value="yes" <?php selected( ( $is_verified && isset( $_POST['one_time_buyer'] ) ? sanitize_text_field( wp_unslash( $_POST['one_time_buyer'] ) ) : '' ), 'yes' ); ?>>
 							<?php esc_html_e( 'Yes — ordered exactly once', 'mentotex-advanced-shop-search' ); ?>
 						</option>
 					</select>
@@ -272,10 +269,10 @@ defined( 'ABSPATH' ) || exit;
 					<label><?php esc_html_e( 'Lifetime Value (Total Spent)', 'mentotex-advanced-shop-search' ); ?></label>
 					<div class="mtass-input-row">
 						<input type="number" name="ltv_min" class="mtass-input" placeholder="<?php esc_attr_e( 'Min', 'mentotex-advanced-shop-search' ); ?>" min="0" step="0.01"
-							value="<?php echo esc_attr( $post_data['ltv_min'] ?? '' ); ?>">
+							value="<?php echo esc_attr( ( $is_verified && isset( $_POST['ltv_min'] ) && '' !== $_POST['ltv_min'] ? floatval( wp_unslash( $_POST['ltv_min'] ) ) : '' ) ); ?>">
 						<span class="mtass-separator">→</span>
 						<input type="number" name="ltv_max" class="mtass-input" placeholder="<?php esc_attr_e( 'Max', 'mentotex-advanced-shop-search' ); ?>" min="0" step="0.01"
-							value="<?php echo esc_attr( $post_data['ltv_max'] ?? '' ); ?>">
+							value="<?php echo esc_attr( ( $is_verified && isset( $_POST['ltv_max'] ) && '' !== $_POST['ltv_max'] ? floatval( wp_unslash( $_POST['ltv_max'] ) ) : '' ) ); ?>">
 					</div>
 				</div>
 
@@ -296,7 +293,7 @@ defined( 'ABSPATH' ) || exit;
 							if ( ! $product ) {
 								continue;
 							}
-							$is_selected = isset( $post_data['product_id'] ) && (int) $post_data['product_id'] === $product->get_id();
+							$is_selected = $is_verified && ! empty( $_POST['product_id'] ) && absint( wp_unslash( $_POST['product_id'] ) ) === $product->get_id();
 							?>
 							<option value="<?php echo esc_attr( $product->get_id() ); ?>" <?php selected( $is_selected ); ?>>
 								<?php echo esc_html( $product->get_name() ); ?>
@@ -311,7 +308,7 @@ defined( 'ABSPATH' ) || exit;
 						<option value=""><?php esc_html_e( '— Any Category —', 'mentotex-advanced-shop-search' ); ?></option>
 						<?php
 						foreach ( $query_handler->get_category_options() as $cat ) :
-							$is_selected = isset( $post_data['product_category'] ) && (int) $post_data['product_category'] === $cat->term_id;
+							$is_selected = $is_verified && ! empty( $_POST['product_category'] ) && absint( wp_unslash( $_POST['product_category'] ) ) === $cat->term_id;
 							?>
 							<option value="<?php echo esc_attr( $cat->term_id ); ?>" <?php selected( $is_selected ); ?>>
 								<?php echo esc_html( $cat->name ); ?>
@@ -324,7 +321,7 @@ defined( 'ABSPATH' ) || exit;
 					<label><?php esc_html_e( 'SKU', 'mentotex-advanced-shop-search' ); ?></label>
 					<input type="text" name="sku" class="mtass-input"
 						placeholder="<?php esc_attr_e( 'Enter SKU', 'mentotex-advanced-shop-search' ); ?>"
-						value="<?php echo esc_attr( $post_data['sku'] ?? '' ); ?>">
+						value="<?php echo esc_attr( ( $is_verified && isset( $_POST['sku'] ) ? sanitize_text_field( wp_unslash( $_POST['sku'] ) ) : '' ) ); ?>">
 				</div>
 
 				<div class="mtass-filter-group">
@@ -333,7 +330,7 @@ defined( 'ABSPATH' ) || exit;
 						<option value=""><?php esc_html_e( '— Any Tag —', 'mentotex-advanced-shop-search' ); ?></option>
 						<?php
 						foreach ( $query_handler->get_tag_options() as $tag ) :
-							$is_selected = isset( $post_data['product_tag'] ) && (int) $post_data['product_tag'] === $tag->term_id;
+							$is_selected = $is_verified && ! empty( $_POST['product_tag'] ) && absint( wp_unslash( $_POST['product_tag'] ) ) === $tag->term_id;
 							?>
 							<option value="<?php echo esc_attr( $tag->term_id ); ?>" <?php selected( $is_selected ); ?>>
 								<?php echo esc_html( $tag->name ); ?>
@@ -346,7 +343,7 @@ defined( 'ABSPATH' ) || exit;
 					<label><?php esc_html_e( 'Coupon Used', 'mentotex-advanced-shop-search' ); ?></label>
 					<input type="text" name="coupon_code" class="mtass-input"
 						placeholder="<?php esc_attr_e( 'Enter coupon code', 'mentotex-advanced-shop-search' ); ?>"
-						value="<?php echo esc_attr( $post_data['coupon_code'] ?? '' ); ?>">
+						value="<?php echo esc_attr( ( $is_verified && isset( $_POST['coupon_code'] ) ? sanitize_text_field( wp_unslash( $_POST['coupon_code'] ) ) : '' ) ); ?>">
 				</div>
 
 			</div>
@@ -360,10 +357,10 @@ defined( 'ABSPATH' ) || exit;
 					<label><?php esc_html_e( 'Order Total', 'mentotex-advanced-shop-search' ); ?></label>
 					<div class="mtass-input-row">
 						<input type="number" name="amount_from" class="mtass-input" placeholder="<?php esc_attr_e( 'Min', 'mentotex-advanced-shop-search' ); ?>" min="0" step="0.01"
-							value="<?php echo esc_attr( $post_data['amount_from'] ?? '' ); ?>">
+							value="<?php echo esc_attr( ( $is_verified && isset( $_POST['amount_from'] ) && '' !== $_POST['amount_from'] ? floatval( wp_unslash( $_POST['amount_from'] ) ) : '' ) ); ?>">
 						<span class="mtass-separator">→</span>
 						<input type="number" name="amount_to" class="mtass-input" placeholder="<?php esc_attr_e( 'Max', 'mentotex-advanced-shop-search' ); ?>" min="0" step="0.01"
-							value="<?php echo esc_attr( $post_data['amount_to'] ?? '' ); ?>">
+							value="<?php echo esc_attr( ( $is_verified && isset( $_POST['amount_to'] ) && '' !== $_POST['amount_to'] ? floatval( wp_unslash( $_POST['amount_to'] ) ) : '' ) ); ?>">
 					</div>
 				</div>
 
@@ -371,10 +368,10 @@ defined( 'ABSPATH' ) || exit;
 					<label><?php esc_html_e( 'Discount Amount', 'mentotex-advanced-shop-search' ); ?></label>
 					<div class="mtass-input-row">
 						<input type="number" name="discount_min" class="mtass-input" placeholder="<?php esc_attr_e( 'Min', 'mentotex-advanced-shop-search' ); ?>" min="0" step="0.01"
-							value="<?php echo esc_attr( $post_data['discount_min'] ?? '' ); ?>">
+							value="<?php echo esc_attr( ( $is_verified && isset( $_POST['discount_min'] ) && '' !== $_POST['discount_min'] ? floatval( wp_unslash( $_POST['discount_min'] ) ) : '' ) ); ?>">
 						<span class="mtass-separator">→</span>
 						<input type="number" name="discount_max" class="mtass-input" placeholder="<?php esc_attr_e( 'Max', 'mentotex-advanced-shop-search' ); ?>" min="0" step="0.01"
-							value="<?php echo esc_attr( $post_data['discount_max'] ?? '' ); ?>">
+							value="<?php echo esc_attr( ( $is_verified && isset( $_POST['discount_max'] ) && '' !== $_POST['discount_max'] ? floatval( wp_unslash( $_POST['discount_max'] ) ) : '' ) ); ?>">
 					</div>
 				</div>
 
@@ -382,10 +379,10 @@ defined( 'ABSPATH' ) || exit;
 					<label><?php esc_html_e( 'Shipping Cost', 'mentotex-advanced-shop-search' ); ?></label>
 					<div class="mtass-input-row">
 						<input type="number" name="shipping_min" class="mtass-input" placeholder="<?php esc_attr_e( 'Min', 'mentotex-advanced-shop-search' ); ?>" min="0" step="0.01"
-							value="<?php echo esc_attr( $post_data['shipping_min'] ?? '' ); ?>">
+							value="<?php echo esc_attr( ( $is_verified && isset( $_POST['shipping_min'] ) && '' !== $_POST['shipping_min'] ? floatval( wp_unslash( $_POST['shipping_min'] ) ) : '' ) ); ?>">
 						<span class="mtass-separator">→</span>
 						<input type="number" name="shipping_max" class="mtass-input" placeholder="<?php esc_attr_e( 'Max', 'mentotex-advanced-shop-search' ); ?>" min="0" step="0.01"
-							value="<?php echo esc_attr( $post_data['shipping_max'] ?? '' ); ?>">
+							value="<?php echo esc_attr( ( $is_verified && isset( $_POST['shipping_max'] ) && '' !== $_POST['shipping_max'] ? floatval( wp_unslash( $_POST['shipping_max'] ) ) : '' ) ); ?>">
 					</div>
 				</div>
 
@@ -393,10 +390,10 @@ defined( 'ABSPATH' ) || exit;
 					<label><?php esc_html_e( 'Free Shipping', 'mentotex-advanced-shop-search' ); ?></label>
 					<select name="free_shipping" class="mtass-select">
 						<option value=""><?php esc_html_e( '— Any —', 'mentotex-advanced-shop-search' ); ?></option>
-						<option value="yes" <?php selected( $post_data['free_shipping'] ?? '', 'yes' ); ?>>
+						<option value="yes" <?php selected( ( $is_verified && isset( $_POST['free_shipping'] ) ? sanitize_text_field( wp_unslash( $_POST['free_shipping'] ) ) : '' ), 'yes' ); ?>>
 							<?php esc_html_e( 'Free Shipping Only', 'mentotex-advanced-shop-search' ); ?>
 						</option>
-						<option value="no" <?php selected( $post_data['free_shipping'] ?? '', 'no' ); ?>>
+						<option value="no" <?php selected( ( $is_verified && isset( $_POST['free_shipping'] ) ? sanitize_text_field( wp_unslash( $_POST['free_shipping'] ) ) : '' ), 'no' ); ?>>
 							<?php esc_html_e( 'Paid Shipping Only', 'mentotex-advanced-shop-search' ); ?>
 						</option>
 					</select>
@@ -406,10 +403,10 @@ defined( 'ABSPATH' ) || exit;
 					<label><?php esc_html_e( 'Tax Amount', 'mentotex-advanced-shop-search' ); ?></label>
 					<div class="mtass-input-row">
 						<input type="number" name="tax_min" class="mtass-input" placeholder="<?php esc_attr_e( 'Min', 'mentotex-advanced-shop-search' ); ?>" min="0" step="0.01"
-							value="<?php echo esc_attr( $post_data['tax_min'] ?? '' ); ?>">
+							value="<?php echo esc_attr( ( $is_verified && isset( $_POST['tax_min'] ) && '' !== $_POST['tax_min'] ? floatval( wp_unslash( $_POST['tax_min'] ) ) : '' ) ); ?>">
 						<span class="mtass-separator">→</span>
 						<input type="number" name="tax_max" class="mtass-input" placeholder="<?php esc_attr_e( 'Max', 'mentotex-advanced-shop-search' ); ?>" min="0" step="0.01"
-							value="<?php echo esc_attr( $post_data['tax_max'] ?? '' ); ?>">
+							value="<?php echo esc_attr( ( $is_verified && isset( $_POST['tax_max'] ) && '' !== $_POST['tax_max'] ? floatval( wp_unslash( $_POST['tax_max'] ) ) : '' ) ); ?>">
 					</div>
 				</div>
 
@@ -424,10 +421,10 @@ defined( 'ABSPATH' ) || exit;
 					<label><?php esc_html_e( 'Last Order Date Range', 'mentotex-advanced-shop-search' ); ?></label>
 					<div class="mtass-input-row">
 						<input type="date" name="last_order_from" class="mtass-input"
-							value="<?php echo esc_attr( $post_data['last_order_from'] ?? '' ); ?>">
+							value="<?php echo esc_attr( ( $is_verified && isset( $_POST['last_order_from'] ) ? sanitize_text_field( wp_unslash( $_POST['last_order_from'] ) ) : '' ) ); ?>">
 						<span class="mtass-separator">→</span>
 						<input type="date" name="last_order_to" class="mtass-input"
-							value="<?php echo esc_attr( $post_data['last_order_to'] ?? '' ); ?>">
+							value="<?php echo esc_attr( ( $is_verified && isset( $_POST['last_order_to'] ) ? sanitize_text_field( wp_unslash( $_POST['last_order_to'] ) ) : '' ) ); ?>">
 					</div>
 				</div>
 
@@ -435,7 +432,7 @@ defined( 'ABSPATH' ) || exit;
 					<label><?php esc_html_e( 'Ordered In Last X Days', 'mentotex-advanced-shop-search' ); ?></label>
 					<input type="number" name="active_days" class="mtass-input"
 						placeholder="<?php esc_attr_e( 'e.g. 30', 'mentotex-advanced-shop-search' ); ?>" min="1"
-						value="<?php echo esc_attr( $post_data['active_days'] ?? '' ); ?>">
+						value="<?php echo esc_attr( ( $is_verified && ! empty( $_POST['active_days'] ) ? absint( wp_unslash( $_POST['active_days'] ) ) : '' ) ); ?>">
 					<span class="mtass-hint"><?php esc_html_e( 'Customers who ordered within this many days', 'mentotex-advanced-shop-search' ); ?></span>
 				</div>
 
@@ -444,7 +441,7 @@ defined( 'ABSPATH' ) || exit;
 					<select name="day_of_week" class="mtass-select">
 						<option value=""><?php esc_html_e( '— Any Day —', 'mentotex-advanced-shop-search' ); ?></option>
 						<?php foreach ( $days_of_week as $num => $day ) : ?>
-							<option value="<?php echo esc_attr( $num ); ?>" <?php selected( $post_data['day_of_week'] ?? '', $num ); ?>>
+							<option value="<?php echo esc_attr( $num ); ?>" <?php selected( ( $is_verified && ! empty( $_POST['day_of_week'] ) ? absint( wp_unslash( $_POST['day_of_week'] ) ) : 0 ), $num ); ?>>
 								<?php echo esc_html( $day ); ?>
 							</option>
 						<?php endforeach; ?>
