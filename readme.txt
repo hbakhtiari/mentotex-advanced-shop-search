@@ -70,9 +70,12 @@ No. All filtering and querying happens locally against your WooCommerce database
 
 == Screenshots ==
 
-1. The Advanced Shop Search panel with five filter tabs
-2. Results table with customer data and clickable order-count badges
-3. Order popup showing all linked order IDs for a single customer
+1. Orders tab — filter by status, date range, payment method, shipping method, items per order, order notes, refund status, and lifetime order count.
+2. Customer tab — filter by country, city, state, customer type, registration date, churn risk, one-time buyers, and lifetime value.
+3. Products tab — filter by product purchased, category, SKU, product tag, and coupon code.
+4. Financial tab — filter by order total, discount amount, shipping cost, tax amount, and free shipping.
+5. Time tab — filter by last order date, activity window in days, and day of week ordered.
+6. Search results table showing customer name, email, order count, total spent, first and last order dates — with the Export CSV button above the results.
 
 == Changelog ==
 
