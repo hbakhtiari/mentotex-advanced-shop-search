@@ -1,4 +1,4 @@
-# MentoTex Advanced Shop Search for WooCommerce
+# MentoSearch, Advanced Search for WooCommerce
 
 > Advanced order and customer search with combined filters for WooCommerce — right inside wp-admin.
 
@@ -33,7 +33,7 @@ A dedicated page under **WooCommerce → Advanced Search** with five filter cate
 
 ### From WordPress.org
 
-1. Search for **"MentoTex Advanced Shop Search"** in the Plugins screen
+1. Search for **"MentoSearch"** in the Plugins screen
 2. Click **Install Now** and then **Activate**
 3. Go to **WooCommerce → Advanced Search**
 
@@ -59,4 +59,4 @@ GPL-2.0-or-later. See [LICENSE](https://www.gnu.org/licenses/gpl-2.0.html).
 
 ## About
 
-Developed and maintained by [MentoTex](https://mentotex.com).
+Developed and maintained by [MentoTex](https://mentotex.dev).

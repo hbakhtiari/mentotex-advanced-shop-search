@@ -1,8 +1,8 @@
-=== MentoTex Advanced Shop Search for WooCommerce ===
+=== MentoSearch, Advanced Search for WooCommerce ===
 Contributors: hbakhtiari, mentotex
 Tags: orders, customers, search, filter, export
 Requires at least: 6.0
-Tested up to: 6.9
+Tested up to: 7
 Requires PHP: 8.0
 Requires Plugins: woocommerce
 Stable tag: 1.0.0
@@ -13,11 +13,11 @@ Advanced order and customer search for WooCommerce. Build combined filters insid
 
 == Description ==
 
-MentoTex Advanced Shop Search adds a powerful query panel inside the WooCommerce admin that lets shop managers combine filters across five categories — Orders, Customers, Products, Financial, and Time — without writing a single line of code.
+MentoSearch adds a powerful query panel inside the WooCommerce admin that lets shop managers combine filters across five categories — Orders, Customers, Products, Financial, and Time — without writing a single line of code.
 
 **The problem it solves**
 
-The default order screen only offers a basic search bar. Finding customers who bought a specific product in a date range, spent above a threshold, and live in a certain country normally requires a developer or a paid external tool. MentoTex Advanced Shop Search makes this available to any shop manager, for free, right inside wp-admin.
+The default order screen only offers a basic search bar. Finding customers who bought a specific product in a date range, spent above a threshold, and live in a certain country normally requires a developer or a paid external tool. MentoSearch makes this available to any shop manager, for free, right inside wp-admin.
 
 **Key features**
 
@@ -37,8 +37,8 @@ This plugin does not collect, transmit, or share any data. It reads from your lo
 
 **Developed and maintained by MentoTex**
 
-Homepage: [mentotex.com](https://mentotex.com)
-Support: develop@mentotex.com
+Homepage: [mentotex.dev](https://mentotex.dev)
+Support: develop@mentotex.dev
 
 == Installation ==
 
